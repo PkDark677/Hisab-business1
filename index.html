@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#171a18">
+  <title>حسابات المحل</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div><div class="eyebrow">إدارة الحسابات</div><h1>حسابات المحل</h1></div>
+      <button class="icon-btn" id="refresh" title="تحديث">↻</button>
+    </header>
+    <nav class="tabs">
+      <button class="tab active" data-page="home">الرئيسية</button>
+      <button class="tab" data-page="exchange">صرف العملات</button>
+      <button class="tab" data-page="history">كل العمليات</button>
+    </nav>
+
+    <main>
+      <section id="home" class="page active">
+        <div class="section-head"><div><span class="eyebrow">ملخص الحساب</span><h2>الأرصدة الحالية</h2></div><button class="primary" id="addBtn">＋ عملية جديدة</button></div>
+        <div class="balance-grid">
+          <article class="balance-card"><div class="card-label"><span class="dot green"></span> النقدية</div><div class="balance-line"><strong id="cashSyp">0</strong><small>ل.س</small></div><div class="balance-line"><strong id="cashUsd">0</strong><small>$</small></div></article>
+          <article class="balance-card"><div class="card-label"><span class="dot orange"></span> شام كاش</div><div class="balance-line"><strong id="shamSyp">0</strong><small>ل.س</small></div><div class="balance-line"><strong id="shamUsd">0</strong><small>$</small></div></article>
+        </div>
+        <div class="balance-grid secondary">
+          <article class="mini-card"><span>ديون للآخرين</span><strong id="receivable">0</strong><small>ل.س + $ حسب العملة</small></article>
+          <article class="mini-card"><span>ديون علينا</span><strong id="payable">0</strong><small>ل.س + $ حسب العملة</small></article>
+        </div>
+        <div class="section-head lower"><div><span class="eyebrow">آخر التحديثات</span><h2>أحدث العمليات</h2></div><button class="text-btn" data-goto="history">عرض الكل</button></div>
+        <div id="recent" class="transaction-list"></div>
+      </section>
+
+      <section id="exchange" class="page">
+        <div class="page-title"><span class="eyebrow">إدارة سعر الصرف</span><h2>صرف العملات</h2></div>
+        <article class="panel">
+          <label>سعر الدولار مقابل الليرة السورية</label>
+          <div class="rate-row"><input id="rate" type="number" min="0" step="0.01" placeholder="مثلاً 15000"><span>ل.س لكل 1$</span></div>
+          <button class="primary full" id="saveRate">حفظ سعر الصرف</button>
+        </article>
+        <article class="panel">
+          <h3>تسجيل عملية صرف</h3>
+          <div class="form-grid">
+            <label>من حساب<select id="fromWallet"><option value="cash">النقدية</option><option value="sham">شام كاش</option></select></label>
+            <label>العملة<select id="fromCurrency"><option value="usd">دولار</option><option value="syp">ليرة سورية</option></select></label>
+            <label>المبلغ<input id="fromAmount" type="number" min="0.01" step="0.01"></label>
+            <label>إلى حساب<select id="toWallet"><option value="cash">النقدية</option><option value="sham">شام كاش</option></select></label>
+            <label>العملة<select id="toCurrency"><option value="syp">ليرة سورية</option><option value="usd">دولار</option></select></label>
+            <label>المبلغ الناتج<input id="toAmount" type="number" min="0.01" step="0.01"></label>
+          </div>
+          <label>ملاحظة (اختياري)<input id="exchangeNote" maxlength="500"></label>
+          <button class="primary full" id="doExchange">حفظ عملية الصرف</button>
+        </article>
+      </section>
+
+      <section id="history" class="page">
+        <div class="page-title"><span class="eyebrow">السجل المالي</span><h2>كل العمليات</h2></div>
+        <input id="search" class="search" placeholder="ابحث باسم العملية أو الملاحظة...">
+        <div id="allTransactions" class="transaction-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="setupDialog" class="modal">
+    <form id="setupForm" method="dialog">
+      <div class="modal-head"><div><span class="eyebrow">الإعداد الأولي</span><h2>أدخل الأرصدة الافتتاحية</h2></div></div>
+      <p class="muted">أدخل المبالغ الموجودة حالياً قبل بدء تسجيل العمليات. اترك أي خانة فارغة إذا كان رصيدها صفراً.</p>
+      <div class="form-grid">
+        <label>النقدية — ليرة سورية<input name="cash_syp" type="number" min="0" step="0.01" value="0"></label>
+        <label>النقدية — دولار<input name="cash_usd" type="number" min="0" step="0.01" value="0"></label>
+        <label>شام كاش — ليرة سورية<input name="sham_syp" type="number" min="0" step="0.01" value="0"></label>
+        <label>شام كاش — دولار<input name="sham_usd" type="number" min="0" step="0.01" value="0"></label>
+        <label>ديون للآخرين — ليرة سورية<input name="receivable_syp" type="number" min="0" step="0.01" value="0"></label>
+        <label>ديون للآخرين — دولار<input name="receivable_usd" type="number" min="0" step="0.01" value="0"></label>
+        <label>ديون علينا — ليرة سورية<input name="payable_syp" type="number" min="0" step="0.01" value="0"></label>
+        <label>ديون علينا — دولار<input name="payable_usd" type="number" min="0" step="0.01" value="0"></label>
+      </div>
+      <button class="primary full" type="submit">حفظ وبدء الاستخدام</button>
+    </form>
+  </dialog>
+
+  <dialog id="transactionDialog" class="modal">
+    <form id="transactionForm" method="dialog">
+      <div class="modal-head"><div><span class="eyebrow">تسجيل حركة مالية</span><h2 id="transactionHeading">عملية جديدة</h2></div><button type="button" class="close" id="closeDialog">×</button></div>
+      <input type="hidden" id="editId">
+      <label>نوع العملية<select id="kind">
+        <option value="accessories">إكسسوارات</option><option value="sham">شام كاش</option>
+        <option value="loan">دين</option><option value="balance">رصيد تطبيقات / سيريتل</option>
+        <option value="printing">طباعة</option><option value="repair">صيانة موبايلات</option>
+        <option value="endelus">حوالة أندلس</option><option value="other">عملية أخرى</option>
+      </select></label>
+      <label id="directionLabel">الحركة<select id="direction"></select></label>
+      <div id="normalFields" class="form-grid">
+        <label>المبلغ<input id="amount" type="number" min="0.01" step="0.01"></label>
+        <label>العملة<select id="currency"><option value="syp">ليرة سورية</option><option value="usd">دولار</option></select></label>
+        <label>الحساب<select id="wallet"><option value="cash">النقدية</option><option value="sham">شام كاش</option></select></label>
+      </div>
+      <label>الوصف<input id="title" maxlength="120" placeholder="مثلاً: بيع شاحن أو تصليح شاشة"></label>
+      <label>ملاحظة إضافية<textarea id="note" rows="2" maxlength="500"></textarea></label>
+      <button class="primary full" type="submit" id="saveTransaction">حفظ العملية</button>
+    </form>
+  </dialog>
+  <div id="toast" class="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
